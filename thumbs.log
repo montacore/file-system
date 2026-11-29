@@ -1,0 +1,47 @@
+Running next lesson:
+1.5 - Multipart Uploads
+Using overridden base_url: http://localhost:8091
+You can reset to the default with `bootdev config base_url --reset`
+
+────────────────────────────────────────────────────────────────────────────────
+STEP 1 · Log in as the Tubely administrator
+Request: POST http://localhost:8091/api/login
+
+  Response status: 200
+
+  Response body
+    {
+      "id": "e10a8e44-d246-42f2-8cad-513c190681ff",
+      "created_at": "2026-11-28T17:56:47Z",
+      "updated_at": "2026-11-28T17:56:47Z",
+      "email": "admin@tubely.com",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0dWJlbHktYWNjZXNzIiwic3ViIjoiZTEwYThlNDQtZDI0Ni00MmYyLThjYWQtNTEzYzE5MDY4MWZmIiwiZXhwIjoxNzk4NTAwODMwLCJpYXQiOjE3OTU5MDg4MzB9.Q4djR6uxEIqbBSZAvJMyhvXDhHiEdRTsCx5AcVVK-pU",
+      "refresh_token": "4ac6339492772a7e10248d668e16bcee5b7767670ae86f2ea21baf8a1d3077f2"
+    }
+
+  Variables Saved:
+    - jwtToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0dWJlbHktYWNjZXNzIiwic3ViIjoiZTEwYThlNDQtZDI0Ni00MmYyLThjYWQtNTEzYzE5MDY4MWZmIiwiZXhwIjoxNzk4NTAwODMwLCJpYXQiOjE3OTU5MDg4MzB9.Q4djR6uxEIqbBSZAvJMyhvXDhHiEdRTsCx5AcVVK-pU (JSON Body .token)
+
+────────────────────────────────────────────────────────────────────────────────
+STEP 2 · Check videos use the thumbnail API
+Request: GET http://localhost:8091/api/videos
+
+  Response status: 200
+
+  Response body
+    [
+      {
+        "id": "6e2cb96c-8a94-4db8-b2ae-fefa4ee65852",
+        "created_at": "2026-11-28T18:24:03Z",
+        "updated_at": "2026-11-28T18:24:03Z",
+        "thumbnail_url": null,
+        "video_url": null,
+        "title": "Boots, an Emote Story",
+        "description": "A short film about the many faces of Boots",
+        "user_id": "e10a8e44-d246-42f2-8cad-513c190681ff"
+      }
+    ]
+
+  Variables Available:
+    - jwtToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0dWJlbHktYWNjZXNzIiwic3ViIjoiZTEwYThlNDQtZDI0Ni00MmYyLThjYWQtNTEzYzE5MDY4MWZmIiwiZXhwIjoxNzk4NTAwODMwLCJpYXQiOjE3OTU5MDg4MzB9.Q4djR6uxEIqbBSZAvJMyhvXDhHiEdRTsCx5AcVVK-pU (Request Header "Authorization")
+
