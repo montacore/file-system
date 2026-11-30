@@ -7,7 +7,6 @@ import (
 	"io"
 	"github.com/bootdotdev/learn-file-storage-s3-golang-starter/internal/auth"
 	"github.com/google/uuid"
-	"path/filepath"
 	"mime"
 )
 
@@ -38,19 +37,18 @@ func (cfg *apiConfig) handlerUploadThumbnail(w http.ResponseWriter, r *http.Requ
 	}
 	defer file.Close()
 
-	value := header.Header.Get("Content-Type")
-	t, _,  err := mime.ParseMediaType(value)
+	mediaType, _,  err := mime.ParseMediaType(header.Header.Get("Content-Type"))
 	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, "error parsing ", err)
-		return
+		respondWithError(w, http.StatusBadRequest, "unable to parse media type", err)
+		return 
 	}
-	if t != "image/jpeg" && t != "image/png" {
-		respondWithError(w, http.StatusUnsupportedMediaType, "unsupported media type", err)
-		return
+	if mediaType != "image/jpeg" && mediaType != "image/png" {
+		respondWithError(w, http.StatusBadRequest, "invalid file type", err)
+		return 
 	}
-	fileNameString := fmt.Sprintf("%s.%s", videoID, t)
-	url := fmt.Sprintf("http://localhost:%s/assets/%s", cfg.port, fileNameString)
-	result := filepath.Join(cfg.assetsRoot, fileNameString)
+	assetPath :=  getAssetPath(mediaType)
+	assetDiskPath := cfg.getAssetDiskPath(assetPath)
+	url := cfg.getAssetURL(assetPath)
 	video, err := cfg.db.GetVideo(videoID)
 	if err != nil {
 		respondWithError(w, http.StatusNotFound,"unable to locate videoID ", err)
@@ -60,7 +58,7 @@ func (cfg *apiConfig) handlerUploadThumbnail(w http.ResponseWriter, r *http.Requ
 		respondWithError(w, http.StatusUnauthorized, "unauthorized", err)
 		return
 	}
-	dst, err := os.Create(result)
+	dst, err := os.Create(assetDiskPath)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "error creating file", err)
 		return
@@ -71,8 +69,6 @@ func (cfg *apiConfig) handlerUploadThumbnail(w http.ResponseWriter, r *http.Requ
 		respondWithError(w, http.StatusInternalServerError, "error copying file", err)
 		return 
 	}
-	//videoThumbnails[videoID] = thumbnail{data: data, mediaType: value}
-	//url := fmt.Sprintf("http://localhost:%s/api/thumbnails/%s", cfg.port, videoID)
 	video.ThumbnailURL = &url
 	fmt.Println("uploading thumbnail for video", videoID, "by user", userID)
 
